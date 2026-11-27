@@ -202,6 +202,8 @@ R('POST', '/api/me/reverify', async ({ user, env, body }) => {
 });
 R('POST', '/api/admin/claim', async ({ user, env }) => {
   needUser(user);
+  // Locked: only the email in the ADMIN_EMAIL secret may claim the first admin. Unset = claim disabled.
+  if (!env.ADMIN_EMAIL || user.email !== String(env.ADMIN_EMAIL).trim().toLowerCase()) bad('forbidden', 403);
   if (await one(env, "SELECT id FROM users WHERE role='admin' LIMIT 1")) bad('admin_exists', 403);
   await run(env, "UPDATE users SET role='admin' WHERE id=?", user.id);
   await run(env, "DELETE FROM merchants WHERE user_id=?", user.id);
